@@ -17,7 +17,7 @@ podman build -o . .
 docker build -f Containerfile -o . .
 ```
 
-Everything is built from source, including TensorFlow Lite, so the first build takes a few minutes. The versions are pinned in the [Containerfile](Containerfile).
+TensorFlow Lite is built from source. Versions are pinned in the [Containerfile](Containerfile).
 
 ## Usage
 
