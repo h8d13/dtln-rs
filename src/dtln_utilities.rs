@@ -4,9 +4,11 @@ use std::collections::HashMap;
 use std::io::Result;
 use std::sync::Mutex;
 
+use crate::constants::DTLN_BLOCK_SHIFT;
 use crate::dtln_engine::{dtln_create, dtln_denoise, DtlnEngine};
 
-const WASM_AUDIO_BLOCK_SIZE: usize = 512;
+// One engine step, so that no more audio is buffered than needed.
+const WASM_AUDIO_BLOCK_SIZE: usize = DTLN_BLOCK_SHIFT;
 
 #[allow(non_camel_case_types)]
 #[repr(C)]

@@ -13,8 +13,8 @@
 // DtlnPlugin and has the wasm inlined.
 
 const DTLN_SAMPLE_RATE = 16000;
-const DTLN_BLOCK_SIZE = 512;
-const RING_SIZE = DTLN_BLOCK_SIZE * 8;
+const DTLN_BLOCK_SIZE = 128;
+const RING_SIZE = 4096;
 
 class DtlnProcessor extends AudioWorkletProcessor {
   constructor() {
@@ -84,7 +84,7 @@ class DtlnProcessor extends AudioWorkletProcessor {
   }
 
   processNative(input, output) {
-    // accumulate input into 512-sample blocks and run DTLN
+    // accumulate input into 128-sample blocks and run DTLN
     this.inputBuf.set(input, this.inputBufIdx);
     this.inputBufIdx += input.length;
 

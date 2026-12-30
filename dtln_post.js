@@ -1,4 +1,4 @@
-const DTLN_SAMPLE_BLOCK_SIZE = 512;
+const DTLN_SAMPLE_BLOCK_SIZE = 128;
 const DTLN_SIZEOF_FLOAT32 = 4;
 
 // Interface used by dtln_worklet.js.
