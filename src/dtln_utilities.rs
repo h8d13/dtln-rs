@@ -1,49 +1,10 @@
 // FFI Wrappers and raw interfaces to DTLN engine.
 use once_cell::sync::Lazy;
 use std::collections::HashMap;
-use std::fs::File;
 use std::io::Result;
-use std::path::Path;
 use std::sync::Mutex;
-use wav::Header;
 
 use crate::dtln_engine::{dtln_create, dtln_denoise, DtlnEngine};
-
-pub fn write_pcm32_to_wav(samples: Vec<f32>, filename: &str, audiorate: u32) -> Result<()> {
-    // Convert to s16
-    let header = Header::new(wav::WAV_FORMAT_IEEE_FLOAT, 1, audiorate, 32);
-    let mut writer = File::create(Path::new(filename))?;
-    wav::write(header, &wav::BitDepth::ThirtyTwoFloat(samples), &mut writer)?;
-    Ok(())
-}
-
-pub fn read_wav_to_pcm32(input: &str, samples: &mut Vec<f32>) -> Result<u32> {
-    samples.clear();
-    let mut inp_file = File::open(Path::new(input))?;
-
-    let (header, data) = wav::read(&mut inp_file)?;
-    let data = data.try_into_sixteen().unwrap();
-
-    samples.reserve(data.len());
-
-    // The sample clips are only 16 bit mono.
-    assert_eq!(header.bits_per_sample, 16);
-    assert_eq!(header.channel_count, 1);
-
-    // Convert 16 bit pcm samples in data to 32-bit float
-    for sample in data.iter() {
-        let mut fsample = *sample as f32 / std::u16::MAX as f32;
-        if fsample > 1.0 {
-            fsample = 1.0;
-        }
-        if fsample < -1.0 {
-            fsample = -1.0;
-        }
-        samples.push(fsample);
-    }
-
-    Ok(header.sampling_rate)
-}
 
 const WASM_AUDIO_BLOCK_SIZE: usize = 512;
 
@@ -56,7 +17,8 @@ struct audio_buffer {
 static ENGINE_MAP: Lazy<Mutex<HashMap<u32, DtlnEngine>>> = Lazy::new(|| Mutex::new(HashMap::new()));
 static AUDIO_BUFFER_MAP: Lazy<Mutex<HashMap<u32, audio_buffer>>> =
     Lazy::new(|| Mutex::new(HashMap::new()));
-static CURRENT_MAP_ID: Lazy<Mutex<u32>> = Lazy::new(|| Mutex::new(0));
+// Ids start at 1 so that a handle is always truthy in JS.
+static CURRENT_MAP_ID: Lazy<Mutex<u32>> = Lazy::new(|| Mutex::new(1));
 
 /**
  * Create a new DtlnEngine and return a unique id for it.

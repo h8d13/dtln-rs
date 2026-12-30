@@ -1,5 +1,5 @@
 // Define webassembly interface to the library
-use dtln_rs::dtln_utilities::{
+use crate::dtln_utilities::{
     dtln_create_global, dtln_denoise_global, dtln_destroy_global, dtln_get_audio_buffer_raw_ptr,
 };
 

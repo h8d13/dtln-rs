@@ -1,5 +1,13 @@
 Module.noInitialRun = true;
 
+// TFLite writes all of its logging to stderr, which emscripten sends to
+// console.error. Route its informational lines to console.info so that only
+// real problems show up as errors. A printErr supplied by the embedder wins.
+Module.printErr ??= (...args) => {
+  const isInfo = /^(INFO|VERBOSE): /.test(String(args[0]));
+  (isInfo ? console.info : console.error)(...args);
+};
+
 function getRandomValues(abv) {
   let len = abv.length;
   while (len--) {

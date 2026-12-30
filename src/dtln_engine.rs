@@ -9,6 +9,15 @@ use realfft::RealFftPlanner;
 use crate::constants::*;
 use crate::tflite::*;
 
+#[cfg(not(feature = "full-model"))]
+const MODEL_1: &[u8] = include_bytes!("../model/model_quant_1.tflite");
+#[cfg(not(feature = "full-model"))]
+const MODEL_2: &[u8] = include_bytes!("../model/model_quant_2.tflite");
+#[cfg(feature = "full-model")]
+const MODEL_1: &[u8] = include_bytes!("../model/model_1.tflite");
+#[cfg(feature = "full-model")]
+const MODEL_2: &[u8] = include_bytes!("../model/model_2.tflite");
+
 pub struct DtlnEngine {
     model1: *const TfLiteModel,
     interpreter_1: *mut TfLiteInterpreter,
@@ -29,7 +38,7 @@ unsafe impl Send for DtlnEngine {}
 
 impl DtlnEngine {
     pub fn new() -> Option<Self> {
-        let model1_data = include_bytes!("../model/model_quant_1.tflite");
+        let model1_data = MODEL_1;
         let model1_size = model1_data.len();
 
         let model1 = unsafe { TfLiteModelCreate(model1_data.as_ptr() as *const _, model1_size) };
@@ -60,7 +69,7 @@ impl DtlnEngine {
             return None;
         }
 
-        let model2_data = include_bytes!("../model/model_quant_2.tflite");
+        let model2_data = MODEL_2;
         let model2_size = model2_data.len();
 
         let model2 = unsafe { TfLiteModelCreate(model2_data.as_ptr() as *const _, model2_size) };

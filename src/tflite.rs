@@ -3,6 +3,8 @@
 // Copyright (C) 2020 Scott Lamb <slamb@slamb.org>
 // SPDX-License-Identifier: Apache-2.0
 
+#![allow(dead_code)]
+
 use anyhow::Result;
 use libc::c_char;
 use libc::c_void;

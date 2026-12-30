@@ -1,0 +1,10 @@
+# Only send what the build needs.
+*
+!.cargo
+!Cargo.toml
+!Cargo.lock
+!build.rs
+!dtln_*.js
+!model
+!src
+!tflite

@@ -1,12 +1,10 @@
 const DTLN_SAMPLE_BLOCK_SIZE = 512;
 const DTLN_SIZEOF_FLOAT32 = 4;
 
-// Export interface that matches the node plugin.
+// Interface used by dtln_worklet.js.
 let DtlnPlugin = {
-  dtln_create: () => {
-    console.log(`Creating new DTLN ${Module}`);
-    return Module._dtln_create_wasm();
-  },
+  ready: false,
+  dtln_create: () => Module._dtln_create_wasm(),
   dtln_destroy: (handle) => Module._dtln_destroy_wasm(handle),
   dtln_denoise: (handle, input, output) => {
     let audioBufferPtr = Module._dtln_get_audio_buffer(handle) / DTLN_SIZEOF_FLOAT32;
@@ -23,6 +21,6 @@ if (typeof module !== "undefined") {
 
 
 Module.postRun = [() => {
-  console.log(`Finished loading DTLN plugin!!!`);
+  DtlnPlugin.ready = true;
   DtlnPlugin.postRun && DtlnPlugin.postRun.forEach((fn) => fn());
 }];

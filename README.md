@@ -1,49 +1,49 @@
 # dtln-rs
 
-dtln-rs provides near real-time noise suppression for audio.
+dtln-rs provides near real-time noise suppression for audio in the browser.
 
-Built on a Dual-Signal Transformation LSTM Network (DTLN) approach but designed to be lightweight and portable, this module provide an embeddable noise reduction solution. It is packaged as a small Rust project that produces a WebAssembly module, a native Rust target library, and a NodeJS native module that can be easily embedded in your clients, and interfaced with WebRTC.
+It runs the [DTLN](https://github.com/breizhn/DTLN) (Dual-Signal Transformation LSTM Network) models with TensorFlow Lite, compiled from Rust to WebAssembly and packaged as a single self-contained AudioWorklet file. This is a fork of [DataDog/dtln-rs](https://github.com/DataDog/dtln-rs) without the native macOS/Node module.
 
-## Description
+## Building
 
-This project is a noise reduction module that utilizes Rust and Node.js. It provides various scripts for building and installing the module on different platforms.
+The only requirement is podman or docker. This writes `dtln-processor.js` to the current directory:
 
-## Installation
+```sh
+podman build -o . .
+# or
+docker build -f Containerfile -o . .
+```
 
-To install the module, you can use one of the following scripts based on your platform:
+The Emscripten and Rust versions are pinned in the [Containerfile](Containerfile).
 
-- **Mac x86_64**: `npm run install-mac-x86_64`
-- **Mac ARM64**: `npm run install-mac-arm64`
-- **WASM**: `npm run install-wasm`
-- **Native**: `npm run install-native`
+### Models
 
-## Build Steps
+Both sets are the pretrained models from the original DTLN repository (MIT License, Copyright (c) 2020 Nils L. Westhausen), under their original names.
 
-The following build steps are available in the `package.json`:
+| Files | Size | Build |
+| --- | --- | --- |
+| `model/model_quant_{1,2}.tflite` | 1.0 MB | default |
+| `model/model_{1,2}.tflite` | 4.0 MB | `--build-arg FEATURES=full-model` |
 
-- **install-mac-x86_64**: Cleans the build environment and builds the project for the x86_64 architecture on macOS. It uses `cargo-cp-artifact` to copy the build artifact and renames it to `dtln.js`.
-
-- **install-mac-arm64**: Similar to the x86_64 script, but targets the ARM64 architecture on macOS.
-
-- **install-wasm**: Runs a Node.js script to install the WebAssembly version of the module.
-
-- **build**: Builds the project using `cargo` with JSON-rendered diagnostics.
-
-- **build-debug**: Runs the `build` script in debug mode.
-
-- **build-release**: Runs the `build` script in release mode.
-
-- **install-native**: Determines the target architecture and runs the appropriate installation script for macOS.
-
-- **test**: Runs the test suite using `cargo test`.
+The full models take about 5x more CPU. DTLN processes one 512-sample block every 32 ms, but the whole block runs inside a single 8 ms audio callback, so slower machines may drop audio with them.
 
 ## Usage
 
-To use the dtln-rs module, follow these steps:
+```js
+const context = new AudioContext({ sampleRate: 16000 });
+await context.audioWorklet.addModule("/dtln-processor.js");
+const node = new AudioWorkletNode(context, "DtlnProcessor");
+node.port.onmessage = ({ data }) => console.log(data); // "ready:16000:native"
+```
 
-1. **Installation**: Follow the installation instructions above to set up the module on your platform.
-2. **Running the Module**: After installation, you can run the module using the appropriate command for your platform.
-3. **Configuration**: If there are any configuration files or environment variables, describe how to set them up here.
+The models run at 16 kHz mono. At any other context sample rate the worklet resamples internally. It outputs silence until it posts the `ready:` message.
+
+## Layout
+
+- `src/`: the DTLN engine, and the functions exported to JS (`wasm.rs`)
+- `dtln_pre.js`, `dtln_post.js`: added around the Emscripten output, provide `DtlnPlugin`
+- `dtln_worklet.js`: the `DtlnProcessor` AudioWorklet class
+- `tflite/`: prebuilt TensorFlow Lite for wasm
 
 ## Contributing
 
