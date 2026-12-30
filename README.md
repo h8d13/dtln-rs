@@ -1,12 +1,15 @@
 # dtln-rs
 
 dtln-rs provides near real-time noise suppression for audio in the browser.
+compiled from Rust to WebAssembly and packaged as a single self-contained AudioWorklet file. 
 
-It runs the [DTLN](https://github.com/breizhn/DTLN) (Dual-Signal Transformation LSTM Network) models with TensorFlow Lite, compiled from Rust to WebAssembly and packaged as a single self-contained AudioWorklet file. This is a fork of [DataDog/dtln-rs](https://github.com/DataDog/dtln-rs) without the native macOS/Node module.
+Forked from [DataDog/dtln-rs](https://github.com/DataDog/dtln-rs).
 
 ## Building
 
-The only requirement is podman or docker. This writes `dtln-processor.js` to the current directory:
+The only requirement is `podman` or `docker`. 
+
+Which writes `dtln-processor.js` to the current directory:
 
 ```sh
 podman build -o . .
@@ -15,10 +18,6 @@ docker build -f Containerfile -o . .
 ```
 
 The Emscripten and Rust versions are pinned in the [Containerfile](Containerfile).
-
-### Models
-
-`model/` holds the quantized pretrained models from the [original DTLN repository](https://github.com/breizhn/DTLN/tree/master/pretrained_model) (MIT License, Copyright (c) 2020 Nils L. Westhausen). The full-size versions there also work, but take about 5x more CPU.
 
 ## Usage
 
@@ -29,7 +28,12 @@ const node = new AudioWorkletNode(context, "DtlnProcessor");
 node.port.onmessage = ({ data }) => console.log(data); // "ready:16000:native"
 ```
 
-The models run at 16 kHz mono. At any other context sample rate the worklet resamples internally. It outputs silence until it posts the `ready:` message.
+The models run at 16 kHz mono. At any other context sample rate the worklet resamples internally. 
+It outputs silence until it posts the `ready:` message.
+
+### Models
+
+`model/` holds the quantized pretrained models from the [original DTLN repository](https://github.com/breizhn/DTLN/tree/master/pretrained_model) 
 
 ## Layout
 
@@ -37,26 +41,6 @@ The models run at 16 kHz mono. At any other context sample rate the worklet resa
 - `dtln_pre.js`, `dtln_post.js`: added around the Emscripten output, provide `DtlnPlugin`
 - `dtln_worklet.js`: the `DtlnProcessor` AudioWorklet class
 - `tflite/`: prebuilt TensorFlow Lite for wasm
-
-## Contributing
-
-We welcome contributions to the dtln-rs project! If you would like to contribute, please follow these steps:
-
-1. Fork the repository.
-2. Create a new branch for your feature or bugfix.
-3. Make your changes and commit them with clear and concise messages.
-4. Push your changes to your fork.
-5. Submit a pull request to the main repository.
-
-Please ensure that your code adheres to the project's coding standards and includes appropriate tests.
-
-## Support
-
-If you encounter any issues or have questions, please open an issue in the GitHub repository. We will do our best to assist you.
-
-## Author
-
-Jason Thomas
 
 ## License
 

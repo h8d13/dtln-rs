@@ -1,5 +1,9 @@
 // dtln-processor.js
 //
+// Copyright (c) 2025 Sharkord Team, MIT License
+// Originally from https://github.com/Sharkord/sharkord/pull/460, modified here.
+// Other components bundled in this file: https://github.com/h8d13/dtln-rs/blob/main/NOTICE
+//
 // AudioWorklet processor wrapping DTLN noise suppression. If the AudioContext
 // runs at 16kHz (Chrome) it processes natively with no resampling. If the
 // context runs at a different rate (Firefox, iOS Safari) it resamples

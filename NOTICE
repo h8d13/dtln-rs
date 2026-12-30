@@ -2,3 +2,33 @@ Unless explicitly stated otherwise all files in this repository are licensed und
 This product includes software developed at Datadog.
 
 Copyright 2024-Present Datadog, Inc.
+
+This product also includes the following third-party work.
+
+DTLN pretrained models (model/)
+  https://github.com/breizhn/DTLN
+  Copyright (c) 2020 Nils L. Westhausen
+  MIT License, same terms as the LICENSE file
+
+DtlnProcessor AudioWorklet class (dtln_worklet.js)
+  https://github.com/Sharkord/sharkord/pull/460
+  Copyright (c) 2025 Sharkord Team
+  MIT License, same terms as the LICENSE file
+
+TensorFlow Lite C API bindings (src/tflite.rs)
+  Copyright (C) 2020 Scott Lamb <slamb@slamb.org>
+  Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+
+TensorFlow Lite, prebuilt (tflite/)
+  https://github.com/tensorflow/tensorflow
+  Copyright The TensorFlow Authors
+  Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+
+  The archive also contains the libraries TensorFlow Lite depends on:
+    Abseil, FlatBuffers, ruy   Apache License 2.0
+    XNNPACK                    BSD 3-Clause
+    pthreadpool, cpuinfo       BSD 2-Clause
+    FarmHash                   MIT License
+    FFT2D                      Copyright Takuya Ooura
+
+The Rust dependencies are listed in LICENSE-3rdparty.csv.
