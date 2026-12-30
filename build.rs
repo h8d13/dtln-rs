@@ -1,33 +1,17 @@
-// Unpacks the prebuilt TFLite archives and links them.
-use std::{env, fs, path::PathBuf, process::Command};
-
-const TFLITE: &str = "tflite/tflite-prebuilt.wasm.tar.bz2";
+// Links the TFLite libraries that the Containerfile puts in tflite/.
+use std::{env, fs};
 
 fn main() {
     // The JS files are linker inputs that cargo doesn't otherwise track.
-    for path in ["build.rs", "dtln_pre.js", "dtln_post.js", TFLITE] {
+    for path in ["build.rs", "dtln_pre.js", "dtln_post.js", "tflite"] {
         println!("cargo:rerun-if-changed={path}");
     }
 
-    assert_eq!(
-        env::var("CARGO_CFG_TARGET_OS").unwrap(),
-        "emscripten",
-        "dtln-rs only builds for wasm32-unknown-emscripten, see the Containerfile"
-    );
-
-    let out_dir = PathBuf::from(env::var("OUT_DIR").unwrap());
-    let status = Command::new("tar")
-        .args(["-xjf", TFLITE, "-C"])
-        .arg(&out_dir)
-        .status()
-        .expect("failed to run tar");
-    assert!(status.success(), "failed to unpack {TFLITE}");
-
-    let lib_dir = out_dir.join("lib");
-    println!("cargo:rustc-link-search=native={}", lib_dir.display());
+    let lib_dir = format!("{}/tflite", env::var("CARGO_MANIFEST_DIR").unwrap());
+    println!("cargo:rustc-link-search=native={lib_dir}");
 
     let mut libs: Vec<String> = fs::read_dir(&lib_dir)
-        .unwrap()
+        .expect("tflite/ not found, dtln-rs is built with the Containerfile")
         .filter_map(|entry| {
             let name = entry.unwrap().file_name().into_string().unwrap();
             Some(name.strip_prefix("lib")?.strip_suffix(".a")?.to_owned())

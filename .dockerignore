@@ -7,4 +7,4 @@
 !dtln_*.js
 !model
 !src
-!tflite
+!tflite_ops.cc

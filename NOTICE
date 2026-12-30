@@ -19,16 +19,17 @@ TensorFlow Lite C API bindings (src/tflite.rs)
   Copyright (C) 2020 Scott Lamb <slamb@slamb.org>
   Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
 
-TensorFlow Lite, prebuilt (tflite/)
+The following are not in this repository, but are downloaded by the Containerfile
+and compiled into dtln-processor.js.
+
+TensorFlow Lite
   https://github.com/tensorflow/tensorflow
   Copyright The TensorFlow Authors
   Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
 
-  The archive also contains the libraries TensorFlow Lite depends on:
-    Abseil, FlatBuffers, ruy   Apache License 2.0
-    XNNPACK                    BSD 3-Clause
-    pthreadpool, cpuinfo       BSD 2-Clause
-    FarmHash                   MIT License
-    FFT2D                      Copyright Takuya Ooura
+Libraries used by TensorFlow Lite
+  Abseil, FlatBuffers, gemmlowp, ruy   Apache License 2.0
+  cpuinfo                              BSD 2-Clause
+  Eigen                                Mozilla Public License 2.0
 
 The Rust dependencies are listed in LICENSE-3rdparty.csv.

@@ -1,6 +1,6 @@
 # dtln-rs
 
-dtln-rs provides near real-time noise suppression for audio in the browser.
+dtln-rs provides near real-time noise suppression for audio in the browser,
 compiled from Rust to WebAssembly and packaged as a single self-contained AudioWorklet file. 
 
 Forked from [DataDog/dtln-rs](https://github.com/DataDog/dtln-rs).
@@ -17,7 +17,7 @@ podman build -o . .
 docker build -f Containerfile -o . .
 ```
 
-The Emscripten and Rust versions are pinned in the [Containerfile](Containerfile).
+Everything is built from source, including TensorFlow Lite, so the first build takes a few minutes. The versions are pinned in the [Containerfile](Containerfile).
 
 ## Usage
 
@@ -40,7 +40,7 @@ It outputs silence until it posts the `ready:` message.
 - `src/`: the DTLN engine, and the functions exported to JS (`wasm.rs`)
 - `dtln_pre.js`, `dtln_post.js`: added around the Emscripten output, provide `DtlnPlugin`
 - `dtln_worklet.js`: the `DtlnProcessor` AudioWorklet class
-- `tflite/`: prebuilt TensorFlow Lite for wasm
+- `tflite_ops.cc`: the TensorFlow Lite operators to include, update it if the models change
 
 ## License
 
