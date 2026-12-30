@@ -24,7 +24,12 @@ TensorFlow Lite is built from source. Versions are pinned in the [Containerfile]
 ```js
 const context = new AudioContext({ sampleRate: 16000 });
 await context.audioWorklet.addModule("/dtln-processor.js");
-const node = new AudioWorkletNode(context, "DtlnProcessor");
+const node = new AudioWorkletNode(context, "DtlnProcessor", {
+  // Only the first channel is processed, so have the browser downmix to mono.
+  channelCount: 1,
+  channelCountMode: "explicit",
+  outputChannelCount: [1],
+});
 node.port.onmessage = ({ data }) => console.log(data); // "ready:16000:native"
 ```
 
