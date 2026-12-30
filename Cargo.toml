@@ -3,10 +3,6 @@ name = "dtln-rs"
 version = "0.1.0"
 edition = "2021"
 
-[features]
-# Embed the full-size models instead of the quantized ones.
-full-model = []
-
 [dependencies]
 anyhow = "1.0.89"
 libc = "0.2.159"

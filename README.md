@@ -18,14 +18,7 @@ The Emscripten and Rust versions are pinned in the [Containerfile](Containerfile
 
 ### Models
 
-Both sets are the pretrained models from the original DTLN repository (MIT License, Copyright (c) 2020 Nils L. Westhausen), under their original names.
-
-| Files | Size | Build |
-| --- | --- | --- |
-| `model/model_quant_{1,2}.tflite` | 1.0 MB | default |
-| `model/model_{1,2}.tflite` | 4.0 MB | `--build-arg FEATURES=full-model` |
-
-The full models take about 5x more CPU. DTLN processes one 512-sample block every 32 ms, but the whole block runs inside a single 8 ms audio callback, so slower machines may drop audio with them.
+`model/` holds the quantized pretrained models from the [original DTLN repository](https://github.com/breizhn/DTLN/tree/master/pretrained_model) (MIT License, Copyright (c) 2020 Nils L. Westhausen). The full-size versions there also work, but take about 5x more CPU.
 
 ## Usage
 

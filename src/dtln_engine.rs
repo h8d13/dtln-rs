@@ -9,14 +9,8 @@ use realfft::RealFftPlanner;
 use crate::constants::*;
 use crate::tflite::*;
 
-#[cfg(not(feature = "full-model"))]
 const MODEL_1: &[u8] = include_bytes!("../model/model_quant_1.tflite");
-#[cfg(not(feature = "full-model"))]
 const MODEL_2: &[u8] = include_bytes!("../model/model_quant_2.tflite");
-#[cfg(feature = "full-model")]
-const MODEL_1: &[u8] = include_bytes!("../model/model_1.tflite");
-#[cfg(feature = "full-model")]
-const MODEL_2: &[u8] = include_bytes!("../model/model_2.tflite");
 
 pub struct DtlnEngine {
     model1: *const TfLiteModel,
@@ -27,7 +21,6 @@ pub struct DtlnEngine {
     output_details_1: [*const TfLiteTensor; 2],
     details2: [*mut TfLiteTensor; 2],
     output_details_2: [*const TfLiteTensor; 2],
-    valid: bool,
     in_buffer: [f32; DTLN_BLOCK_LEN],
     out_buffer: [f32; DTLN_BLOCK_LEN],
     states_1: [f32; DTLN_BLOCK_LEN],
@@ -128,7 +121,6 @@ impl DtlnEngine {
             output_details_1: [output_details_1_0, output_details_1_1],
             details2: [details2_0, details2_1],
             output_details_2: [output_details_2_0, output_details_2_1],
-            valid: true,
             in_buffer: [0.0; DTLN_BLOCK_LEN],
             out_buffer: [0.0; DTLN_BLOCK_LEN],
             states_1: [0.0; DTLN_BLOCK_LEN],
@@ -158,11 +150,6 @@ impl DtlnEngine {
     }
 
     fn infer(&mut self) {
-        if !self.valid {
-            eprintln!("[DTLN] Engine not initialized");
-            return;
-        }
-
         let mut in_mag = [0f32; DTLN_FFT_OUT_SIZE];
         let mut in_phase = [0f32; DTLN_FFT_OUT_SIZE];
         let mut estimated_block = [0f32; DTLN_BLOCK_LEN];

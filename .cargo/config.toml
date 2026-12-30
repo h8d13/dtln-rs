@@ -10,7 +10,6 @@ rustflags = [
 
     "-C", "target-feature=+simd128",
 
-
     # Nothing can catch a panic across the extern "C" exports, so don't unwind.
     # The precompiled std still contains landing pads that use the deprecated
     # wasm `try` instruction, which browsers warn about, so strip those as well.
@@ -19,16 +18,4 @@ rustflags = [
 
     # The TFLite archives are C++, and rustc links with emcc rather than em++.
     "-C", "link-args=-lc++ -lc++abi",
-    # We want to enable these eventually, but we can't while cxx.o is being
-    # built without the needed flags: https://github.com/dtolnay/cxx/issues/1101
-    # Since the .a files we are linking to have SIMD enabled, it appears we are
-    # getting SIMD acceleration for TFlite. binaryen wasm-opt however complains
-    # and we can't optimize the resulting wasm because it detects the SIMD
-    # instructions.
-    #
-    # If we happen to get cxx to build with atomics, bulk memory, and simd128,
-    # the following flags will enable it for the rest of the project:
-    #
-    # "-C", "link-args=-msimd128 -pthread",
-    # "-C", "target-feature=+simd128,+atomics,+bulk-memory",
 ]
