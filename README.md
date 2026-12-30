@@ -1,7 +1,7 @@
 # dtln-rs
 
-dtln-rs provides near real-time noise suppression for audio in the browser,
-compiled from Rust to WebAssembly and packaged as a single self-contained AudioWorklet file. 
+Near real-time noise suppression for the browser, in a single AudioWorklet file.
+Written in Rust, compiled to WebAssembly.
 
 Forked from [DataDog/dtln-rs](https://github.com/DataDog/dtln-rs).
 
